@@ -16,6 +16,10 @@ A 3D top-down animal battle royale. Twelve animals, nine weapons, five maps, sol
 
 Run one server process: matchmaking, rooms and matches live in its memory. Players and rankings live in the database.
 
+### Host it on Render
+
+[Set it up on Render](https://render.com/deploy?repo=https://github.com/mondora8/mondo-valley). It reads `render.yaml` and asks for `DATABASE_URL`. Use a Postgres database that does not expire: the free server sleeps after 15 idle minutes and loses its files, so without a database accounts and rankings are lost too.
+
 Opened without a server (any static host), the game still plays fully against AI players and says that online play is not connected. To point a separately hosted copy at a server, put its address in `public/config.js`.
 
 ## Where things are

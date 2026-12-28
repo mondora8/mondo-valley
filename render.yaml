@@ -1,0 +1,17 @@
+# One-click setup for render.com. Keep one instance: matches and rooms live in the server's memory.
+services:
+  - type: web
+    name: mondo-valley
+    runtime: node
+    plan: free
+    numInstances: 1
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATABASE_URL # Postgres address, asked for during setup
+        sync: false
