@@ -1,0 +1,11 @@
+<!DOCTYPE html><meta charset=utf8><base href="/"><style>body{margin:0;background:#88b}</style><script type=importmap>{"imports":{"three":"/vendor/three.module.min.js"}}</script><script type=module>
+import * as T from 'three';import {loadAnimals,Animal} from '/js/animals.js';
+const q=new URLSearchParams(location.search),r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);r.shadowMap.enabled=true;r.toneMapping=T.ACESFilmicToneMapping;document.body.append(r.domElement);
+const s=new T.Scene();s.background=new T.Color(0x9cc6cf);const f=+q.get('fov')||24,c=new T.PerspectiveCamera(f,innerWidth/innerHeight,.1,100);s.add(new T.HemisphereLight(0xcfe8ff,0x8a7a50,1.6));const d=new T.DirectionalLight(0xfff0d0,3.2);d.position.set(4,7,6);d.castShadow=true;d.shadow.camera.left=d.shadow.camera.bottom=-7;d.shadow.camera.right=d.shadow.camera.top=7;d.shadow.mapSize.set(2048,2048);d.shadow.normalBias=.03;s.add(d);
+const g=new T.Mesh(new T.PlaneGeometry(60,60).rotateX(-1.57),new T.MeshStandardMaterial({color:0x8fae5a}));g.receiveShadow=true;s.add(g);
+await loadAnimals();const list=(q.get('a')||'lion,gorilla,fox,elephant,cheetah,croc,rhino,hyena,zebra,leopard,hippo,eagle').split(','),per=+q.get('per')||6,W=(q.get('w')||'').split(','),hats=(q.get('hat')||'').split(','),gl=(q.get('gl')||'').split(','),ar=(q.get('ar')||'').split(',');
+const st=JSON.parse(q.get('st')||'{}'),T0=+q.get('t')||1;
+const A=list.map((n,i)=>{const a=new Animal(n,{shells:+(q.get('sh')??8),lod:+(q.get('lod')||0),variant:q.get('v')||'natural',outfit:{hat:hats[i%hats.length],glasses:gl[i%gl.length],armour:ar[i%ar.length]}});a.group.position.set((i%per-(Math.min(per,list.length)-1)/2)*(+q.get('gap')||1.5),0,-Math.floor(i/per)*2.4);a.group.rotation.y=+(q.get('ry')||.25);if(W[i%W.length])a.weapon(W[i%W.length],q.get('skin')||'classic');s.add(a.group);a.ph=i;a.t=5.0;return a});
+const cy=+(q.get('cy')||1.2),dist=+q.get('d')||13,el=+(q.get('el')||.15);c.position.set(0,cy+Math.sin(el)*dist,Math.cos(el)*dist);c.lookAt(0,cy,list.length>per?-1.2:0);
+for(let i=0;i<T0*30;i++)A.forEach(a=>{if(q.get('act')&&!a.ac)a.act(q.get('act'),1.5);if(q.get('atk')&&i===Math.floor(T0*30-+q.get('atk')*12))a.attack(.4);a.update(1/30,{...st})});r.render(s,c);document.title='ok '+r.info.render.triangles;
+</script>

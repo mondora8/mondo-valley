@@ -1,0 +1,8 @@
+// node tools/play.mjs script.mjs : opens the real game on a real server in a browser; the script gets {open,url,srv}
+import {createRequire} from 'node:module';import path from 'node:path';import {serve} from '../server/server.mjs';import {openStore} from '../server/store.mjs';
+const {chromium}=createRequire('/usr/lib/node_modules/')('playwright');
+const srv=await serve({port:0,store:await openStore({file:'/tmp/mv-play-'+process.pid+'.json',url:''}),queueWait:+process.env.QW||3,countdown:2}),url='http://localhost:'+srv.port;
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio']});let errs=0;
+const open=async({w=1280,h=720,touch=false,q='low',set={},offline=false,tag='p'}={})=>{const c=await b.newContext({viewport:{width:w,height:h},hasTouch:touch,isMobile:touch}),p=await c.newPage();p.on('pageerror',e=>{errs++;console.log(tag,'ERR',e.stack.slice(0,500))});p.on('console',m=>['error','warning'].includes(m.type())&&!/GPU stall|swiftshader|GL Driver|404/i.test(m.text())&&(errs++,console.log(tag,'LOG',m.text().slice(0,300))));if(offline)await p.route('**/api/health',r=>r.fulfill({status:404,body:''}));
+  await p.addInitScript(s=>{if(!localStorage.getItem('mv-set'))localStorage.setItem('mv-set',s)},JSON.stringify({quality:q,helped:true,...set}));await p.goto(url);await p.waitForFunction(()=>window.mv?.state==='menu'&&document.querySelector('.play'),null,{timeout:60000});return p};
+const t0=Date.now();try{await(await import(path.resolve(process.argv[2]))).default({open,url,srv})}catch(e){errs++;console.log('FAIL',e.stack.slice(0,900))}console.log('errors',errs,'seconds',((Date.now()-t0)/1000).toFixed(0));await b.close();await srv.close();process.exit(errs?1:0);
